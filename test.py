@@ -60,9 +60,9 @@ def test(rank, args, shared_model):
                 time.strftime("%Hh %Mm %Ss",
                               time.gmtime(time.time() - start_time)),
                 reward_sum, episode_length))
-            if reward_sum >= top_reward_sum or top_reward_sum is None:
-                print("Beat/Equal previous score, saving model")
-                torch.save(model.state_dict(), 'saved_model.pth')
+            if reward_sum > top_reward_sum or top_reward_sum is None:
+                print("Beat previous score, saving new best model")
+                torch.save(model.state_dict(), args.save_model)
                 top_reward_sum = reward_sum
             reward_sum = 0
             episode_length = 0

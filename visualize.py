@@ -13,7 +13,7 @@ parser.add_argument('--seed', type=int, default=1, metavar='S',
                     help='random seed (default: 1)')
 parser.add_argument('--env-name', default='PongDeterministic-v4', metavar='ENV',
                     help='environment to train on (default: PongDeterministic-v4)')
-parser.add_argument('--model_path', default='saved_model.pth', metavar='MP',
+parser.add_argument('--model_path', default='best_model.pth', metavar='MP',
                     help='Path to saved model')
 if __name__ == '__main__':
     args = parser.parse_args()

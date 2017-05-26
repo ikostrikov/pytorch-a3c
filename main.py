@@ -31,9 +31,10 @@ parser.add_argument('--max-episode-length', type=int, default=10000, metavar='M'
                     help='maximum length of an episode (default: 10000)')
 parser.add_argument('--env-name', default='PongDeterministic-v4', metavar='ENV',
                     help='environment to train on (default: PongDeterministic-v4)')
+parser.add_argument('--save_path', default='best_model.pth',
+                    help='Save path of model with highest reward')
 parser.add_argument('--no-shared', default=False, metavar='O',
                     help='use an optimizer without shared momentum.')
-
 if __name__ == '__main__':
     args = parser.parse_args()
 
