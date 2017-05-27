@@ -1,16 +1,12 @@
-import math
-import os
-import sys
+import time
+from collections import deque
 
 import torch
 import torch.nn.functional as F
-import torch.optim as optim
+from torch.autograd import Variable
+
 from envs import create_atari_env
 from model import ActorCritic
-from torch.autograd import Variable
-from torchvision import datasets, transforms
-import time
-from collections import deque
 
 
 def test(rank, args, shared_model):
@@ -27,6 +23,7 @@ def test(rank, args, shared_model):
     state = torch.from_numpy(state)
     reward_sum = 0
     done = True
+    top_reward_sum = None
 
     start_time = time.time()
 
@@ -63,6 +60,10 @@ def test(rank, args, shared_model):
                 time.strftime("%Hh %Mm %Ss",
                               time.gmtime(time.time() - start_time)),
                 reward_sum, episode_length))
+            if reward_sum > top_reward_sum or top_reward_sum is None:
+                print("Beat previous score, saving new best model")
+                torch.save(model.state_dict(), args.save_model)
+                top_reward_sum = reward_sum
             reward_sum = 0
             episode_length = 0
             actions.clear()
