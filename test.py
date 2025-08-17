@@ -6,19 +6,31 @@ import torch.nn.functional as F
 
 from envs import create_atari_env
 from model import ActorCritic
-
+from gymnasium.wrappers import RecordVideo
 
 def test(rank, args, shared_model, counter):
     torch.manual_seed(args.seed + rank)
 
     env = create_atari_env(args.env_name)
-    env.seed(args.seed + rank)
+    every = max(1, int(args.video_every))
+    if args.rec_video == True:
+        name_prefix = f"pong_a3c_gymnasium_{int(counter.value):03d}"
+        env = RecordVideo(
+            env,
+            args.video_dir,
+            # episode_trigger=lambda ep_no: True,   # 1 エピソード目だけ録画
+            episode_trigger=lambda ep: ep % (args.video_every) == 0,
+            # episode_trigger=lambda ep_no: ep_no == 0,   # 1 エピソード目だけ録画
+            name_prefix=name_prefix
+        )
+
+    # env.seed(args.seed + rank)
 
     model = ActorCritic(env.observation_space.shape[0], env.action_space)
 
     model.eval()
 
-    state = env.reset()
+    state, info = env.reset(seed=args.seed + rank)
     state = torch.from_numpy(state)
     reward_sum = 0
     done = True
@@ -44,8 +56,8 @@ def test(rank, args, shared_model, counter):
         prob = F.softmax(logit, dim=-1)
         action = prob.max(1, keepdim=True)[1].numpy()
 
-        state, reward, done, _ = env.step(action[0, 0])
-        done = done or episode_length >= args.max_episode_length
+        state, reward, terminated, truncated, _ = env.step(action[0, 0])
+        done = terminated or truncated or episode_length >= args.max_episode_length
         reward_sum += reward
 
         # a quick hack to prevent the agent from stucking
@@ -62,7 +74,7 @@ def test(rank, args, shared_model, counter):
             reward_sum = 0
             episode_length = 0
             actions.clear()
-            state = env.reset()
+            state, info = env.reset(seed=args.seed+rank)
             time.sleep(60)
 
         state = torch.from_numpy(state)
